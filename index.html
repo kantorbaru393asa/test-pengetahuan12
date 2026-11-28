@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Interaktif Kandungan Al-Qur'an</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --bg: #f0fdfa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --correct-text: #14532d;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
+      --wrong-text: #7f1d1d;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 16px 90px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(15, 118, 110, 0.12);
+      padding: 24px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .header h1 {
+      font-size: 1.45rem;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    /* Start Screen */
+    .start-box {
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    .rules-list {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0 20px 0;
+      font-size: 0.94rem;
+      line-height: 1.6;
+    }
+
+    .rules-list li {
+      margin-left: 18px;
+      margin-bottom: 6px;
+    }
+
+    .name-input-group {
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .name-input-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .name-input-group input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .name-input-group input:focus {
+      border-color: var(--primary);
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 0.86rem;
+      margin-top: 6px;
+      display: none;
+    }
+
+    /* Progress & Player Badge */
+    .top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .player-badge {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Question */
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1.55;
+      margin-bottom: 18px;
+      color: #0f172a;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.98rem;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f0fdfa;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      font-weight: 700;
+      min-width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: var(--primary-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .option-btn.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+    }
+
+    .option-btn.correct .opt-letter {
+      background: var(--correct-border);
+      color: #ffffff;
+    }
+
+    .option-btn.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    .option-btn.wrong .opt-letter {
+      background: var(--wrong-border);
+      color: #ffffff;
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      display: none;
+      line-height: 1.55;
+      font-size: 0.95rem;
+    }
+
+    .feedback-box.correct {
+      display: block;
+      background: var(--correct-bg);
+      border: 1px solid var(--correct-border);
+      color: var(--correct-text);
+    }
+
+    .feedback-box.wrong {
+      display: block;
+      background: var(--wrong-bg);
+      border: 1px solid var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .feedback-answer {
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 14px 20px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 18px;
+      text-align: center;
+    }
+
+    .btn:hover {
+      background: var(--primary-dark);
+    }
+
+    /* Result Screen */
+    .result-box {
+      text-align: center;
+    }
+
+    .result-player {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .score-circle {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      border: 5px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 12px auto 18px auto;
+    }
+
+    .score-num {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1;
+    }
+
+    .score-label {
+      font-size: 0.82rem;
+      color: var(--primary-dark);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .stat-card {
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .stat-val {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .stat-val.green { color: #16a34a; }
+    .stat-val.red { color: #dc2626; }
+
+    .sync-status {
+      font-size: 0.86rem;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Admin Floating Box (Bottom Right) */
+    .admin-widget {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 999;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+      padding: 10px 14px;
+      max-width: 310px;
+      font-size: 0.85rem;
+    }
+
+    .admin-toggle-btn {
+      background: #334155;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .admin-toggle-btn:hover {
+      background: #1e293b;
+    }
+
+    .admin-panel {
+      margin-top: 8px;
+    }
+
+    .admin-panel input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+    }
+
+    .admin-btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-login { background: var(--primary); }
+    .btn-excel { background: #15803d; }
+    .btn-reset { background: #dc2626; }
+    .btn-close { background: #64748b; }
+
+    .admin-info {
+      margin-bottom: 8px;
+      color: #1e293b;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 18px;
+      }
+      .header h1 {
+        font-size: 1.25rem;
+      }
+      .question-text {
+        font-size: 1.02rem;
+      }
+      .option-btn {
+        padding: 12px;
+        font-size: 0.93rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>Kuis Interaktif Kandungan Al-Qur'an</h1>
+      <p>Uji pemahaman Anda tentang pokok-pokok isi kandungan Al-Qur'an</p>
+    </div>
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="start-box">
+      <ul class="rules-list">
+        <li>Terdiri dari <strong>10 soal pilihan ganda</strong>.</li>
+        <li>Tidak tersedia klu atau bantuan selama kuis berlangsung.</li>
+        <li>Jawaban yang benar beserta penjelasannya langsung ditampilkan setelah setiap soal dijawab.</li>
+        <li>Skor akhir ditampilkan setelah semua soal selesai.</li>
+      </ul>
+
+      <div class="name-input-group">
+        <label for="player-name-input">Masukkan Nama Peserta:</label>
+        <input type="text" id="player-name-input" placeholder="Contoh: Ahmad Fauzi" autocomplete="name" />
+        <div id="name-error" class="error-msg">Silakan isi nama Anda terlebih dahulu sebelum memulai kuis.</div>
+      </div>
+
+      <button class="btn" onclick="startQuiz()">Mulai Kuis</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="hidden">
+      <div class="top-meta">
+        <span id="question-counter">Soal 1 dari 10</span>
+        <span id="player-badge" class="player-badge">Peserta: -</span>
+      </div>
+      <div class="progress-bar">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div id="question-text" class="question-text"></div>
+      <div id="options-container" class="options"></div>
+
+      <div id="feedback-box" class="feedback-box">
+        <div id="feedback-title" class="feedback-title"></div>
+        <div id="feedback-answer" class="feedback-answer"></div>
+        <div id="feedback-explanation"></div>
+      </div>
+
+      <button id="next-btn" class="btn hidden" onclick="nextQuestion()">Soal Berikutnya</button>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="result-screen" class="result-box hidden">
+      <div id="result-player" class="result-player"></div>
+      <div class="score-circle">
+        <div id="final-score" class="score-num">0</div>
+        <div class="score-label">SKOR AKHIR</div>
+      </div>
+      <p id="result-message" style="font-weight: 600; margin-bottom: 10px;"></p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div id="correct-count" class="stat-val green">0</div>
+          <div style="font-size: 0.85rem; color: var(--muted);">Jawaban Benar</div>
+        </div>
+        <div class="stat-card">
+          <div id="wrong-count" class="stat-val red">0</div>
+          <div style="font-size: 0.85rem; color: var(--muted);">Jawaban Salah</div>
+        </div>
+      </div>
+
+      <div id="sync-status" class="sync-status">Menyimpan hasil kuis...</div>
+
+      <button class="btn" onclick="restartQuiz()">Main Lagi</button>
+    </div>
+  </div>
+
+  <!-- ADMIN BOX (BOTTOM RIGHT) -->
+  <div class="admin-widget">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+      <span style="font-weight: 700; color: #334155;">Admin</span>
+      <button id="admin-toggle-btn" class="admin-toggle-btn" onclick="toggleAdminBox()">Login Admin</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="admin-login-box" class="admin-panel hidden">
+      <input type="password" id="admin-pass-input" placeholder="Masukkan password admin" />
+      <div id="admin-login-error" style="color: #dc2626; font-size: 0.78rem; margin-bottom: 5px; display: none;">Password salah!</div>
+      <div class="admin-btn-row">
+        <button class="btn-sm btn-login" onclick="loginAdmin()">Masuk</button>
+        <button class="btn-sm btn-close" onclick="toggleAdminBox()">Tutup</button>
+      </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="admin-panel hidden">
+      <div id="admin-stats-text" class="admin-info">Memuat data permainan...</div>
+      <div class="admin-btn-row">
+        <button class="btn-sm btn-excel" onclick="downloadExcel()">Download Excel</button>
+        <button class="btn-sm btn-reset" onclick="resetAllData()">Reset Data</button>
+      </div>
+      <div class="admin-btn-row">
+        <button class="btn-sm btn-login" onclick="fetchAdminRecords()">Refresh</button>
+        <button class="btn-sm btn-close" onclick="logoutAdmin()">Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzXAOHbUXARjh5O3Vg2Wae0Vr5Pear8hq8I1_qsQopfqUBZV0i_7PEw220rDDZ2sRFD/exec";
+    const ADMIN_PASSWORD = "Jeruk@751";
+    const LOCAL_STORAGE_KEY = "kuis_alquran_records_v5";
+
+    const questions = [
+      {
+        q: "Pokok isi kandungan Al-Qur'an yang berkaitan dengan keyakinan dan keimanan kepada Allah SWT, malaikat, kitab-kitab, rasul, hari akhir, serta qada dan qadar disebut...",
+        options: [
+          "Muamalah",
+          "Akidah (Tauhid)",
+          "Tarikh",
+          "Jinayah"
+        ],
+        answer: 1,
+        explanation: "Akidah (Tauhid) adalah pokok ajaran Al-Qur'an yang membahas dasar-dasar keimanan dan keyakinan hati terhadap rukun iman."
+      },
+      {
+        q: "Ayat-ayat Al-Qur'an yang mengatur tata cara hubungan manusia dengan Allah SWT secara langsung, seperti salat, zakat, puasa, dan haji termasuk dalam kandungan...",
+        options: [
+          "Ibadah",
+          "Munakahat",
+          "Siyasah",
+          "Faraid"
+        ],
+        answer: 0,
+        explanation: "Ibadah mahdhah adalah aturan hubungan vertikal antara hamba dengan Allah SWT seperti salat, puasa, zakat, dan haji."
+      },
+      {
+        q: "Kandungan Al-Qur'an yang mengatur hubungan sesama manusia dalam bidang ekonomi, jual beli, utang-piutang, dan kerja sama disebut...",
+        options: [
+          "Akhlak",
+          "Muamalah",
+          "Tauhid",
+          "Qishash"
+        ],
+        answer: 1,
+        explanation: "Muamalah mengatur interaksi sosial dan transaksi harta antarmanusia, seperti jual beli, sewa-menyewa, dan larangan riba."
+      },
+      {
+        q: "Surah Al-Ma'un dan Surah Al-Hujurat banyak memuat kandungan Al-Qur'an tentang tata krama, budi pekerti, serta larangan berburuk sangka. Aspek ini termasuk pokok kandungan...",
+        options: [
+          "Akhlak",
+          "Faraid",
+          "Tarikh",
+          "Ibadah"
+        ],
+        answer: 0,
+        explanation: "Akhlak mencakup ajaran budi pekerti mulia kepada Allah, sesama manusia, dan lingkungan, serta menjauhi sifat tercela."
+      },
+      {
+        q: "Kisah para nabi dan umat terdahulu seperti kisah Nabi Musa AS, Nabi Yusuf AS, dan Ashabul Kahfi dalam Al-Qur'an termasuk kategori kandungan...",
+        options: [
+          "Muamalah",
+          "Munakahat",
+          "Tarikh (Sejarah/Qashash)",
+          "Siyasah"
+        ],
+        answer: 2,
+        explanation: "Tarikh atau Qashash Al-Qur'an berisi kisah-kisah umat dan para rasul terdahulu untuk diambil pelajaran (ibrah) bagi umat manusia."
+      },
+      {
+        q: "Ketentuan hukum dalam Al-Qur'an yang secara khusus mengatur pembagian harta warisan secara adil kepada ahli waris disebut...",
+        options: [
+          "Jinayah",
+          "Faraid (Mawaris)",
+          "Munakahat",
+          "Wakaf"
+        ],
+        answer: 1,
+        explanation: "Ilmu Faraid atau Mawaris (seperti dalam QS. An-Nisa ayat 11–12) mengatur tata cara pembagian harta peninggalan kepada ahli waris."
+      },
+      {
+        q: "Hukum-hukum Al-Qur'an yang mengatur pernikahan, perceraian (talak), rujuk, dan hak-hak keluarga termasuk dalam bidang...",
+        options: [
+          "Munakahat",
+          "Muamalah",
+          "Jinayah",
+          "Akidah"
+        ],
+        answer: 0,
+        explanation: "Munakahat adalah hukum keluarga dalam Islam yang mengatur pernikahan, nafkah, talak, iddah, dan pengasuhan anak."
+      },
+      {
+        q: "Isyarat Al-Qur'an tentang penciptaan alam semesta, peredaran matahari dan bulan, serta proses penciptaan manusia dalam rahim merupakan dorongan Al-Qur'an terhadap...",
+        options: [
+          "Hukum Pidana",
+          "Ilmu Pengetahuan dan Sains",
+          "Tata Negara",
+          "Hukum Waris"
+        ],
+        answer: 1,
+        explanation: "Al-Qur'an memuat banyak ayat kauniyah yang mendorong manusia mengamati alam semesta dan mengembangkan ilmu pengetahuan."
+      },
+      {
+        q: "Istilah dalam kandungan Al-Qur'an yang berarti kabar gembira bagi orang beriman dan beramal saleh berupa pahala dan surga adalah...",
+        options: [
+          "Nadzira",
+          "Basyira",
+          "Furqan",
+          "Syifa"
+        ],
+        answer: 1,
+        explanation: "Basyira artinya pembawa kabar gembira bagi orang-orang yang taat, sedangkan Nadzira artinya pemberi peringatan bagi yang ingkar."
+      },
+      {
+        q: "Hukum pidana Islam dalam Al-Qur'an yang mengatur sanksi atas tindak kejahatan seperti pencurian dan pembunuhan demi menjaga keselamatan jiwa dan harta disebut...",
+        options: [
+          "Jinayah",
+          "Faraid",
+          "Ibadah",
+          "Tarikh"
+        ],
+        answer: 0,
+        explanation: "Jinayah adalah hukum pidana Islam dalam Al-Qur'an (seperti qishash dan hudud) untuk melindungi jiwa, akal, keturunan, dan harta."
+      }
+    ];
+
+    let playerName = "";
+    let currentIndex = 0;
+    let scoreCount = 0;
+    let correctDetails = [];
+    let wrongDetails = [];
+    let isAdminLoggedIn = false;
+    let cachedRecords = [];
+
+    // Allow Enter key on name input
+    document.getElementById("player-name-input").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        startQuiz();
+      }
+    });
+
+    document.getElementById("admin-pass-input").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        loginAdmin();
+      }
+    });
+
+    function startQuiz() {
+      const inputEl = document.getElementById("player-name-input");
+      const errorEl = document.getElementById("name-error");
+      const nameVal = inputEl.value.trim();
+
+      if (!nameVal) {
+        errorEl.style.display = "block";
+        inputEl.focus();
+        return;
+      }
+
+      errorEl.style.display = "none";
+      playerName = nameVal;
+      currentIndex = 0;
+      scoreCount = 0;
+      correctDetails = [];
+      wrongDetails = [];
+
+      document.getElementById("player-badge").textContent = "Peserta: " + playerName;
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const qObj = questions[currentIndex];
+      const letters = ["A", "B", "C", "D"];
+
+      document.getElementById("question-counter").textContent = `Soal ${currentIndex + 1} dari ${questions.length}`;
+      document.getElementById("progress-fill").style.width = `${((currentIndex) / questions.length) * 100}%`;
+      document.getElementById("question-text").textContent = `${currentIndex + 1}. ${qObj.q}`;
+
+      const optionsContainer = document.getElementById("options-container");
+      optionsContainer.innerHTML = "";
+
+      qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${optText}</span>`;
+        btn.onclick = () => selectAnswer(idx);
+        optionsContainer.appendChild(btn);
+      });
+
+      const feedbackBox = document.getElementById("feedback-box");
+      feedbackBox.className = "feedback-box";
+      feedbackBox.style.display = "none";
+
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.classList.add("hidden");
+      nextBtn.textContent = currentIndex === questions.length - 1 ? "Lihat Skor Akhir" : "Soal Berikutnya";
+    }
+
+    function selectAnswer(selectedIdx) {
+      const qObj = questions[currentIndex];
+      const letters = ["A", "B", "C", "D"];
+      const optionBtns = document.querySelectorAll(".option-btn");
+
+      optionBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === qObj.answer) {
+          btn.classList.add("correct");
+        } else if (idx === selectedIdx && selectedIdx !== qObj.answer) {
+          btn.classList.add("wrong");
+        }
+      });
+
+      const feedbackBox = document.getElementById("feedback-box");
+      const feedbackTitle = document.getElementById("feedback-title");
+      const feedbackAnswer = document.getElementById("feedback-answer");
+      const feedbackExplanation = document.getElementById("feedback-explanation");
+
+      const trueAnswerLabel = `${letters[qObj.answer]}. ${qObj.options[qObj.answer]}`;
+      const chosenAnswerLabel = `${letters[selectedIdx]}. ${qObj.options[selectedIdx]}`;
+
+      if (selectedIdx === qObj.answer) {
+        scoreCount++;
+        feedbackBox.className = "feedback-box correct";
+        feedbackTitle.textContent = "Jawaban Anda Benar!";
+        feedbackAnswer.textContent = `Jawaban sebenarnya: ${trueAnswerLabel}`;
+        correctDetails.push(`No.${currentIndex + 1} (${trueAnswerLabel})`);
+      } else {
+        feedbackBox.className = "feedback-box wrong";
+        feedbackTitle.textContent = "Jawaban Anda Kurang Tepat.";
+        feedbackAnswer.textContent = `Jawaban sebenarnya: ${trueAnswerLabel}`;
+        wrongDetails.push(`No.${currentIndex + 1} [Pilih: ${chosenAnswerLabel} | Benar: ${trueAnswerLabel}]`);
+      }
+
+      feedbackExplanation.textContent = `Penjelasan: ${qObj.explanation}`;
+      feedbackBox.style.display = "block";
+
+      document.getElementById("progress-fill").style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+      document.getElementById("next-btn").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+
+      const finalScore = Math.round((scoreCount / questions.length) * 100);
+      const wrongCount = questions.length - scoreCount;
+
+      document.getElementById("result-player").textContent = `Peserta: ${playerName}`;
+      document.getElementById("final-score").textContent = finalScore;
+      document.getElementById("correct-count").textContent = scoreCount;
+      document.getElementById("wrong-count").textContent = wrongCount;
+
+      let msg = "";
+      if (finalScore === 100) msg = "Sempurna! Pemahaman kandungan Al-Qur'an Anda sangat baik.";
+      else if (finalScore >= 80) msg = "Hebat! Anda sudah memahami sebagian besar kandungan Al-Qur'an.";
+      else if (finalScore >= 60) msg = "Cukup baik! Terus tingkatkan pemahaman Anda.";
+      else msg = "Tetap semangat belajar dan mendalami isi kandungan Al-Qur'an.";
+      document.getElementById("result-message").textContent = msg;
+
+      saveGameRecord(finalScore, scoreCount, wrongCount);
+    }
+
+    function getFormattedNow() {
+      const now = new Date();
+      return now.toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+
+    async function saveGameRecord(finalScore, benar, salah) {
+      const statusEl = document.getElementById("sync-status");
+      const record = {
+        nama: playerName,
+        waktu: getFormattedNow(),
+        skor: finalScore,
+        benar: benar,
+        salah: salah,
+        detailBenar: correctDetails.length > 0 ? correctDetails.join("; ") : "-",
+        detailSalah: wrongDetails.length > 0 ? wrongDetails.join("; ") : "-"
+      };
+
+      // Simpan juga di localStorage sebagai cadangan lokal
+      const localList = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
+      localList.push({ no: localList.length + 1, ...record });
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localList));
+
+      if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PASTE_URL")) {
+        statusEl.textContent = "Skor tercatat secara lokal (URL Google Sheets belum dipasang).";
+        if (isAdminLoggedIn) fetchAdminRecords();
+        return;
+      }
+
+      statusEl.textContent = "Mengirim hasil kuis ke server...";
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(record)
+        });
+        statusEl.textContent = "Hasil kuis berhasil dikirim dan tersimpan.";
+        if (isAdminLoggedIn) {
+          setTimeout(fetchAdminRecords, 1200);
+        }
+      } catch (err) {
+        statusEl.textContent = "Gagal mengirim ke server online, tersimpan di perangkat lokal.";
+      }
+    }
+
+    function restartQuiz() {
+      document.getElementById("result-screen").classList.add("hidden");
+      document.getElementById("start-screen").classList.remove("hidden");
+      document.getElementById("player-name-input").value = "";
+      document.getElementById("player-name-input").focus();
+    }
+
+    // =========================================================================
+    // ADMIN FUNCTIONS
+    // =========================================================================
+    function toggleAdminBox() {
+      const loginBox = document.getElementById("admin-login-box");
+      const dashboard = document.getElementById("admin-dashboard");
+
+      if (isAdminLoggedIn) {
+        dashboard.classList.toggle("hidden");
+      } else {
+        loginBox.classList.toggle("hidden");
+        document.getElementById("admin-login-error").style.display = "none";
+        document.getElementById("admin-pass-input").value = "";
+      }
+    }
+
+    function loginAdmin() {
+      const pass = document.getElementById("admin-pass-input").value;
+      const errEl = document.getElementById("admin-login-error");
+
+      if (pass === ADMIN_PASSWORD) {
+        isAdminLoggedIn = true;
+        errEl.style.display = "none";
+        document.getElementById("admin-login-box").classList.add("hidden");
+        document.getElementById("admin-dashboard").classList.remove("hidden");
+        document.getElementById("admin-toggle-btn").textContent = "Panel Admin";
+        fetchAdminRecords();
+      } else {
+        errEl.style.display = "block";
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      document.getElementById("admin-dashboard").classList.add("hidden");
+      document.getElementById("admin-toggle-btn").textContent = "Login Admin";
+    }
+
+    async function fetchAdminRecords() {
+      const statsEl = document.getElementById("admin-stats-text");
+      statsEl.textContent = "Mengambil data terbaru...";
+
+      if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PASTE_URL")) {
+        cachedRecords = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
+        statsEl.innerHTML = `Total Dimainkan (Lokal): <strong>${cachedRecords.length} kali</strong><br><span style="font-size:0.75rem;color:#b45309;">*URL Google Sheets belum diisi</span>`;
+        return;
+      }
+
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL);
+        const json = await res.json();
+        if (json.status === "success" && Array.isArray(json.data)) {
+          cachedRecords = json.data;
+          statsEl.innerHTML = `Total Antusiasme Pemain: <strong>${cachedRecords.length} kali</strong>`;
+        } else {
+          throw new Error("Format respons tidak valid");
+        }
+      } catch (err) {
+        cachedRecords = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
+        statsEl.innerHTML = `Gagal muat server. Data lokal: <strong>${cachedRecords.length} kali</strong>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function downloadExcel() {
+      if (!cachedRecords || cachedRecords.length === 0) {
+        alert("Belum ada data permainan untuk diunduh.");
+        return;
+      }
+
+      let tableRows = "";
+      cachedRecords.forEach((item, index) => {
+        const noUrut = item.no || (index + 1);
+        tableRows += `
+          <tr>
+            <td style="text-align:center;">${escapeHtml(noUrut)}</td>
+            <td>${escapeHtml(item.nama || "-")}</td>
+            <td>${escapeHtml(item.waktu || "-")}</td>
+            <td style="text-align:center;font-weight:bold;">${escapeHtml(item.skor)}</td>
+            <td style="text-align:center;">${escapeHtml(item.benar)}</td>
+            <td style="text-align:center;">${escapeHtml(item.salah)}</td>
+            <td>${escapeHtml(item.detailBenar || "-")}</td>
+            <td>${escapeHtml(item.detailSalah || "-")}</td>
+          </tr>
+        `;
+      });
+
+      const excelHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8" />
+          <style>
+            table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; font-size: 12px; }
+            th, td { border: 1px solid #000000; padding: 6px 8px; vertical-align: top; }
+            th { background-color: #0f766e; color: #ffffff; font-weight: bold; text-align: center; }
+          </style>
+        </head>
+        <body>
+          <h3>Rekap Hasil Kuis Kandungan Al-Qur'an</h3>
+          <p>Total Permainan: ${cachedRecords.length}</p>
+          <table>
+            <thead>
+              <tr>
+                <th>No. Urut Permainan</th>
+                <th>Nama Peserta</th>
+                <th>Waktu Selesai</th>
+                <th>Nilai Skor</th>
+                <th>Jumlah Benar</th>
+                <th>Jumlah Salah</th>
+                <th>Hasil Jawaban Benar</th>
+                <th>Hasil Jawaban Salah</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tableRows}
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(["﻿" + excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Rekap_Kuis_AlQuran_${new Date().toISOString().slice(0,10)}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function resetAllData() {
+      const yakin = confirm("Apakah Anda yakin ingin menghapus SEMUA riwayat permainan? Nomor urut akan kembali dimulai dari 1.");
+      if (!yakin) return;
+
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+      cachedRecords = [];
+
+      if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("PASTE_URL")) {
+        const statsEl = document.getElementById("admin-stats-text");
+        statsEl.textContent = "Mereset data di Google Sheets...";
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "reset" })
+          });
+          setTimeout(fetchAdminRecords, 1200);
+        } catch (err) {
+          alert("Gagal mereset data server. Silakan cek koneksi internet.");
+        }
+      } else {
+        fetchAdminRecords();
+      }
+    }
+  </script>
+</body>
+</html>
