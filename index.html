@@ -533,36 +533,7 @@
     </div>
   </div>
 
-  <!-- ADMIN BOX (BOTTOM RIGHT) -->
-  <div class="admin-widget">
-    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-      <span style="font-weight: 700; color: #334155;">Admin</span>
-      <button id="admin-toggle-btn" class="admin-toggle-btn" onclick="toggleAdminBox()">Login Admin</button>
-    </div>
-
-    <!-- Login Form -->
-    <div id="admin-login-box" class="admin-panel hidden">
-      <input type="password" id="admin-pass-input" placeholder="Masukkan password admin" />
-      <div id="admin-login-error" style="color: #dc2626; font-size: 0.78rem; margin-bottom: 5px; display: none;">Password salah!</div>
-      <div class="admin-btn-row">
-        <button class="btn-sm btn-login" onclick="loginAdmin()">Masuk</button>
-        <button class="btn-sm btn-close" onclick="toggleAdminBox()">Tutup</button>
-      </div>
-    </div>
-
-    <!-- Admin Dashboard -->
-    <div id="admin-dashboard" class="admin-panel hidden">
-      <div id="admin-stats-text" class="admin-info">Memuat data permainan...</div>
-      <div class="admin-btn-row">
-        <button class="btn-sm btn-excel" onclick="downloadExcel()">Download Excel</button>
-        <button class="btn-sm btn-reset" onclick="resetAllData()">Reset Data</button>
-      </div>
-      <div class="admin-btn-row">
-        <button class="btn-sm btn-login" onclick="fetchAdminRecords()">Refresh</button>
-        <button class="btn-sm btn-close" onclick="logoutAdmin()">Keluar</button>
-      </div>
-    </div>
-  </div>
+ 
 
   <script>
     // =========================================================================
